@@ -172,3 +172,4 @@ litemall = Spring Boot后端 + Vue管理员前端 + 微信小程序用户前端 
 
 [MIT](https://github.com/linlinjava/litemall/blob/master/LICENSE)
 Copyright (c) 2018-present linlinjava
+This project is tested by LoopForge.
