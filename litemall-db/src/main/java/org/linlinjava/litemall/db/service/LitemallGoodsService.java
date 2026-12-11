@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -88,7 +89,7 @@ public class LitemallGoodsService {
     }
 
 
-    public List<LitemallGoods> querySelective(Integer catId, Integer brandId, String keywords, Boolean isHot, Boolean isNew, Integer offset, Integer limit, String sort, String order) {
+    public List<LitemallGoods> querySelective(Integer catId, Integer brandId, String keywords, Boolean isHot, Boolean isNew, BigDecimal priceMin, BigDecimal priceMax, Integer offset, Integer limit, String sort, String order) {
         LitemallGoodsExample example = new LitemallGoodsExample();
         LitemallGoodsExample.Criteria criteria1 = example.or();
         LitemallGoodsExample.Criteria criteria2 = example.or();
@@ -117,6 +118,15 @@ public class LitemallGoodsService {
         criteria2.andIsOnSaleEqualTo(true);
         criteria1.andDeletedEqualTo(false);
         criteria2.andDeletedEqualTo(false);
+
+        if (priceMin != null && priceMin.signum() >= 0) {
+            criteria1.andRetailPriceGreaterThanOrEqualTo(priceMin);
+            criteria2.andRetailPriceGreaterThanOrEqualTo(priceMin);
+        }
+        if (priceMax != null && priceMax.signum() >= 0) {
+            criteria1.andRetailPriceLessThanOrEqualTo(priceMax);
+            criteria2.andRetailPriceLessThanOrEqualTo(priceMax);
+        }
 
         if (!StringUtils.isEmpty(sort) && !StringUtils.isEmpty(order)) {
             example.setOrderByClause(sort + " " + order);

@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -252,6 +253,8 @@ public class WxGoodsController {
 		String keyword,
 		Boolean isNew,
 		Boolean isHot,
+		String priceMin,
+		String priceMax,
 		@LoginUser Integer userId,
 		@RequestParam(defaultValue = "1") Integer page,
 		@RequestParam(defaultValue = "10") Integer limit,
@@ -268,7 +271,8 @@ public class WxGoodsController {
 		}
 
 		//查询列表数据
-		List<LitemallGoods> goodsList = goodsService.querySelective(categoryId, brandId, keyword, isHot, isNew, page, limit, sort, order);
+		List<LitemallGoods> goodsList = goodsService.querySelective(categoryId, brandId, keyword, isHot, isNew,
+				parsePrice(priceMin), parsePrice(priceMax), page, limit, sort, order);
 
 		// 查询商品所属类目列表。
 		List<Integer> goodsCatIds = goodsService.getCatIds(brandId, keyword, isHot, isNew);
@@ -291,6 +295,24 @@ public class WxGoodsController {
 
 		// 因为这里需要返回额外的filterCategoryList参数，因此不能方便使用ResponseUtil.okList
 		return ResponseUtil.ok(entity);
+	}
+
+	/**
+	 * 容错解析价格参数：缺省、空白、非数字、负数均视为未传，返回 null；0 为合法值。
+	 */
+	static BigDecimal parsePrice(String value) {
+		if (value == null || value.trim().isEmpty()) {
+			return null;
+		}
+		try {
+			BigDecimal price = new BigDecimal(value.trim());
+			if (price.signum() < 0) {
+				return null;
+			}
+			return price;
+		} catch (NumberFormatException e) {
+			return null;
+		}
 	}
 
 	/**
