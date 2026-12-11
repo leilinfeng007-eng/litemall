@@ -19,6 +19,12 @@ public class RegexUtil {
      */
     public static final String REGEX_MOBILE_SIMPLE = "^[1]\\d{10}$";
     /**
+     * Regex of register mobile.
+     * <p>仅供用户注册使用，是 {@link #isMobileSimple(CharSequence)} 在注册场景的收紧版本，
+     * 要求 11 位、以 1 开头、第二位为 3-9；禁止反向替换 {@link #REGEX_MOBILE_SIMPLE}。</p>
+     */
+    public static final String REGEX_MOBILE_REGISTER = "^1[3-9]\\d{9}$";
+    /**
      * Regex of exact mobile.
      * <p>china mobile: 134(0-8), 135, 136, 137, 138, 139, 147, 150, 151, 152, 157, 158, 159, 178, 182, 183, 184,
      * 187, 188, 198</p>
@@ -137,6 +143,18 @@ public class RegexUtil {
      */
     public static boolean isMobileSimple(final CharSequence input) {
         return isMatch(REGEX_MOBILE_SIMPLE, input);
+    }
+
+    /**
+     * Return whether input matches regex of register mobile.
+     * <p>仅供用户注册使用，要求 11 位、以 1 开头、第二位为 3-9；不要用它替换
+     * {@link #isMobileSimple(CharSequence)} 以免影响验证码、地址、反馈等共享校验。</p>
+     *
+     * @param input The input.
+     * @return {@code true}: yes<br>{@code false}: no
+     */
+    public static boolean isMobileRegister(final CharSequence input) {
+        return isMatch(REGEX_MOBILE_REGISTER, input);
     }
 
     /**

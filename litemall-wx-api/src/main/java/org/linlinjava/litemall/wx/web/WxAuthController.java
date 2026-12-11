@@ -242,6 +242,11 @@ public class WxAuthController {
         // 其他情况，可以为空
         String wxCode = JacksonUtil.parseString(body, "wxCode");
 
+        // Jackson 将 JSON 显式 null 解析为字面量字符串 "null"，此处视同空值处理（AC-3：mobile 为 null 时返回 401）
+        if ("null".equals(mobile)) {
+            return ResponseUtil.badArgument();
+        }
+
         if (StringUtils.isEmpty(username) || StringUtils.isEmpty(password) || StringUtils.isEmpty(mobile)
                 || StringUtils.isEmpty(code)) {
             return ResponseUtil.badArgument();
@@ -256,7 +261,7 @@ public class WxAuthController {
         if (userList.size() > 0) {
             return ResponseUtil.fail(AUTH_MOBILE_REGISTERED, "手机号已注册");
         }
-        if (!RegexUtil.isMobileSimple(mobile)) {
+        if (!RegexUtil.isMobileRegister(mobile)) {
             return ResponseUtil.fail(AUTH_INVALID_MOBILE, "手机号格式不正确");
         }
         //判断验证码是否正确
